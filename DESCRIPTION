@@ -1,7 +1,7 @@
 Package: AMDconfigurations
 Type: Package
 Title: Geometric Analysis of Configurations in High-Dimensional Spaces
-Version: 0.2.1
+Version: 0.4.0
 Authors@R: person("Manuel", "Mendoza", role = c("aut", "cre"),
   email = "mmendoza@mncn.csic.es",
   comment = c(ORCID = "0000-0002-2143-8138"))
@@ -29,9 +29,9 @@ VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown
 NeedsCompilation: no
-Packaged: 2026-10-12 16:17:12 UTC; runner
+Packaged: 2026-10-20 19:22:17 UTC; runner
 Author: Manuel Mendoza [aut, cre] (ORCID:
     <https://orcid.org/0000-0002-2143-8138>)
 Maintainer: Manuel Mendoza <mmendoza@mncn.csic.es>
 Repository: CRAN
-Date/Publication: 2026-10-12 19:10:46 UTC
+Date/Publication: 2026-10-21 03:50:02 UTC

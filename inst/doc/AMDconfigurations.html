@@ -422,9 +422,10 @@ contains three groups, yet the AMD values at <code>c=3</code> and
 <code>c=4</code> are nearly tied and the numerical winner can be
 <code>c=4</code>. The subsequent decline supports a well-defined
 resolution around that short plateau, but the isolated arithmetic
-maximum does not by itself distinguish three generating groups from a
-four-part refinement. The known truth is used below to extract
-<code>c=3</code>; it is not inferred by <code>which.max()</code>.</p>
+maximum does not by itself distinguish three generating components from
+a four-part refinement. The illustrative resolution <code>c=3</code> is
+specified explicitly below; neither generator component count nor
+<code>which.max()</code> establishes a density-mode count.</p>
 </div>
 <div id="reading-before-assigning" class="section level1">
 <h1>Reading before assigning</h1>
@@ -441,9 +442,9 @@ plateau;</li>
 decline, stability and the range examined.</li>
 </ul>
 <p>The package therefore requires an explicit <code>c</code> when
-extracting assignments. Here <code>c=3</code> is used because it is
-known from the synthetic generator, not because the API selected it
-automatically.</p>
+extracting assignments. Here <code>c=3</code> illustrates a partition
+with the same number of configurations as generator components. This
+does not independently verify modal truth.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>chosen_c <span class="ot">&lt;-</span> <span class="dv">3</span><span class="dt">L</span></span>
 <span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>assignment <span class="ot">&lt;-</span> <span class="fu">assign_configurations</span>(amd_curve, <span class="at">c =</span> chosen_c)</span>
 <span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
@@ -484,16 +485,18 @@ cutoff. Diagnostics not measured are listed explicitly in
 </div>
 <div id="optional-model-assisted-interpretation" class="section level1">
 <h1>Optional model-assisted interpretation</h1>
-<p>Version 0.2.0 includes an optional reader. It uses five fitted random
-forests in an external corrected-v2 bundle; no models are downloaded or
-trained by the package. <code>ranger</code> and <code>digest</code> are
-needed only for this workflow. Obtain the model file and its expected
-SHA-256 from the same trusted release.</p>
+<p>Version 0.4.0 uses the optional drop-37 reader. It uses five fitted
+random forests in an external v3 drop-37 bundle; no models are
+downloaded or trained by the package. <code>ranger</code> and
+<code>digest</code> are needed only for this workflow. Obtain the model
+file and its expected SHA-256 from the same trusted release.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>reader <span class="ot">&lt;-</span> <span class="fu">load_amd_predictor</span>(bundle_path, <span class="at">sha256 =</span> bundle_sha256)</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">predict_amd</span>(X, reader, <span class="at">seed =</span> <span class="dv">123</span>, <span class="at">verbose =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">plot</span>(result)</span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>result<span class="sc">$</span>proposed_k</span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>result<span class="sc">$</span>reliability</span></code></pre></div>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>result<span class="sc">$</span>reference_reliability</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>result<span class="sc">$</span>agreement</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>result<span class="sc">$</span>reliability</span></code></pre></div>
 <p>The reader requires <code>c=2:14</code>, 20 principal starts,
 <code>m=2</code>, <code>iter_max=2000</code>, and no scaling or variable
 selection. A curve already computed with those settings can be passed as
@@ -510,19 +513,29 @@ themselves are labelled exploratory. Assignments still require the
 user’s explicit <code>c</code>. Reliability estimates correctness of the
 emitted one/several-modes decision and correctness of the exact proposed
 K, separately; it is not directly the probability that groups exist.</p>
-<p>The corrected forests’ historical calibrators were reassessed on the
-previously examined final simulation bank, not in a new prospective
-validation. Reliability is suppressed by default unless N is 150 or 600,
-D is 2, 6 or 15, the output is within the observed support K=1:8 and no
-unassessed missingness occurs. Matching N and D does not certify
-new-data geometry; do not subsample or pad data merely to obtain a
-reported certainty. <code>allow_extrapolation=TRUE</code> can expose
-unvalidated numerical values away from the grid, but cannot validate
-them.</p>
-<p>The frozen models omitted value columns for the zero-variance
-fraction (always zero) and minimum covariance-rank fraction (always
-one). Departures suppress certainty even on the grid and cannot be
-overridden with <code>allow_extrapolation</code>.</p>
+<p>The drop-37 forests retain 194 raw and 231 processed predictors.
+Their own calibrators were fitted on selection only.</p>
+<p>The reader estimates the population density-mode count.
+<code>proposed_k</code> is its proposal; <code>agreement</code>
+describes the five forest votes. Neither consensus nor the numerical AMD
+maximum is an automatic scientific choice of resolution.</p>
+<p><code>reliability</code> is <code>NA</code> with status
+<code>not_established_for_analysed_distribution</code>. Continuous
+own-calibrator values remain in <code>reference_reliability</code>,
+separately for exact K and one/several. These are estimates conditional
+on the reference simulations, not certified probabilities for a new
+distribution. Matching N and D does not establish distributional
+applicability. A later prospective bank showed an exact-count confidence
+excess of 2.40 percentage points; a controlled distribution challenge
+showed an excess of 6.18 points. Unanimous forests can share the same
+error.</p>
+<p>Reference values are suppressed by default outside N={150,600},
+D={2,6,15}, assessed output support K=1:8, or assessed missingness and
+training-constant conditions. <code>allow_extrapolation=TRUE</code>
+exposes off-grid reference values only; it never certifies applicability
+or overrides feature/output guards. No confidence cutoff chooses K. Do
+not alter data to match the numerical grid. See
+<code>system.file(&quot;READER_EVIDENCE.txt&quot;, package=&quot;AMDconfigurations&quot;)</code>.</p>
 <p>The descriptors include quadratic distance and covariance operations.
 A working-memory risk guard runs before new fits; it excludes the loaded
 forests and is neither a guaranteed total-memory bound nor a runtime
@@ -546,7 +559,7 @@ links to a process-level software manifest.</p>
 <span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;R version 4.6.1 (2026-06-24)&quot;</span></span>
 <span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; $amdconfigurations_version</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;0.2.1&quot;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;0.4.0&quot;</span></span>
 <span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; $e1071_version</span></span>
 <span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1.7.17&quot;</span></span>

@@ -63,6 +63,8 @@ diagnostics$transitions
 # result <- predict_amd(X, reader, seed = 123, verbose = FALSE)
 # plot(result)
 # result$proposed_k
+# result$reference_reliability
+# result$agreement
 # result$reliability
 
 ## ----manifest-----------------------------------------------------------------
