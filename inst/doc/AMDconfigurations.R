@@ -58,6 +58,21 @@ diagnostics <- diagnose_amd(amd_curve)
 diagnostics$candidates[, c("c", "amd", "mean_winning_membership")]
 diagnostics$transitions
 
+## ----adaptive-and-streaming---------------------------------------------------
+spec <- compute_adaptive_fuzzifier(X)
+c(d_bulk = spec$d_bulk, m_star = spec$m_star)
+
+adaptive_curve <- compute_amd_curve(
+  X, its = 2L, nin = 2L, nsp = 5L, seeds = 1:8,
+  m = "adaptive", iter_max = 500L, verbose = FALSE
+)
+adaptive_curve$settings$m
+
+stream_m2 <- compute_canonical_m2_curve_streaming(
+  X, c_values = 2:5, n_starts = 4L, seed = 2026L
+)
+stream_m2
+
 ## ----optional-reader, eval=FALSE----------------------------------------------
 # reader <- load_amd_predictor(bundle_path, sha256 = bundle_sha256)
 # result <- predict_amd(X, reader, seed = 123, verbose = FALSE)
